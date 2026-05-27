@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legg en plan for eksperimentet</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-color: #bb86fc;
+            --secondary-color: #03dac6;
+            --error-bg: #4a1515;
+            --error-border: #e96565;
+            --success-text: #ffd700; /* Sterk gul tekst for fullførte felt */
+            --text-color: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --border-color: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--surface-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        h1 { color: var(--primary-color); font-size: 1.8rem; }
+        h2 { color: var(--secondary-color); margin-top: 10px; font-size: 1.3rem; }
+        h3 { margin-top: 15px; font-size: 1.1rem; color: #fff; }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            background-color: #2a2a2a;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            flex: 1 1 calc(25% - 5px);
+            text-align: center;
+            min-width: 70px;
+            position: relative;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: #000;
+            font-weight: bold;
+        }
+
+        .tab-btn.incomplete-tab::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 8px;
+            height: 8px;
+            background-color: #ff4a4a;
+            border-radius: 50%;
+        }
+
+        /* Domain Panels */
+        .domain-panel {
+            display: none;
+        }
+
+        .domain-panel.active {
+            display: block;
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 20px;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: var(--error-bg); /* Rød bakgrunn som standard */
+            transition: all 0.3s ease;
+        }
+
+        .form-group.completed {
+            background-color: #1a241a; /* Mørk grønn nyanse for godkjente felt */
+            border-color: #2e4d2e;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            position: relative;
+        }
+
+        .form-group.completed label, 
+        .form-group.completed input[type="text"], 
+        .form-group.completed textarea,
+        .form-group.completed select,
+        .form-group.completed span {
+            color: var(--success-text) !important;
+        }
+
+        input[type="text"], input[type="number"], textarea, select {
+            width: 100%;
+            padding: 10px;
+            background-color: #2d2d2d;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 4px;
+            margin-top: 5px;
+            font-size: 1rem;
+        }
+
+        input[type="checkbox"] {
+            transform: scale(1.2);
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        /* Help Icon & Tooltip */
+        .help-icon {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            background-color: #444;
+            color: #fff;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 18px;
+            font-size: 0.75rem;
+            cursor: help;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .help-info {
+            display: none;
+            background-color: #333;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            border-left: 3px solid var(--secondary-color);
+            color: var(--text-muted);
+        }
+
+        .help-info.show {
+            display: block;
+        }
+
+        /* Feedback styling */
+        .feedback {
+            margin-top: 8px;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .feedback.info { background-color: #1b3a4b; color: #70e000; }
+        .feedback.warn { background-color: #5c3d00; color: #ffb703; border: 1px solid #ffb703; }
+        .feedback.danger { background-color: #4a1212; color: #ff4a4a; border: 1px solid #ff4a4a; }
+
+        /* Dynamic List Items */
+        .dynamic-item {
+            background-color: #252525;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95rem;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-primary { background-color: var(--primary-color); color: #000; }
+        .btn-secondary { background-color: #444; color: #fff; }
+        .btn-danger { background-color: #8b0000; color: #fff; }
+        .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            border-top: 2px solid var(--border-color);
+            padding-top: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .global-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: #252525;
+            padding: 10px;
+            border-radius: 6px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .progress-text {
+            text-align: right;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        /* Modal Dialog / Pop-up */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-box {
+            background: var(--surface-color);
+            padding: 25px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 100%;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        .modal-box h2 { color: var(--primary-color); margin-bottom: 15px; }
+        .modal-box p { margin-bottom: 15px; font-size: 1rem; }
+        .url-box {
+            background: #121212;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            color: var(--success-text);
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 600px) {
+            .tab-btn { flex: 1 1 calc(50% - 5px); }
+            .action-bar, .global-controls { flex-direction: column; }
+            .btn { width: 100%; text-align: center; }
+        }
+    </style>
+
+    <script src="report.js" defer></script>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Planlegging av eksperimentet</h1>
+        <p style="color: var(--text-muted); font-size:0.9rem;">Menneske maskin interaksjon</p>
+    </header>
+
+    <div class="global-controls">
+        <button class="btn btn-secondary" id="btn-copy-link">🔗 Kopier URL-delelenke</button>
+        <button class="btn btn-danger" id="btn-clear-plan">❌ Slett plan</button>
+    </div>
+
+    <div class="progress-text" id="progress-indicator">Fullførte felt: 0 / 0</div>
+
+    <div class="nav-tabs" id="nav-tabs">
+        <button class="tab-btn active" onclick="switchDomain(1)">1. Rammeverk</button>
+        <button class="tab-btn" onclick="switchDomain(2)">2. Design</button>
+        <button class="tab-btn" onclick="switchDomain(3)">3. Deltakere</button>
+        <button class="tab-btn" onclick="switchDomain(4)">4. Utstyr</button>
+        <button class="tab-btn" onclick="switchDomain(5)">5. Oppgaver</button>
+        <button class="tab-btn" onclick="switchDomain(6)">6. Analyse</button>
+        <button class="tab-btn" onclick="switchDomain(7)">7. Pilotering</button>
+    </div>
+
+    <form id="exp-form" onsubmit="event.preventDefault();">
+        
+        <div id="domain-1" class="domain-panel active">
+            <h2>1. Spørsmål og variabler</h2>
+            
+            <div class="form-group" id="fg-rq">
+                <label>Forskningsspørsmål<span class="help-icon" onclick="toggleHelp('h-rq')">?</span></label>
+                <div class="help-info" id="h-rq">Formuler nøyaktig hva du undersøker. Eksempel: "Reduserer et gestebasert grensesnitt oppgavetiden sammenlignet med en standard mus?"</div>
+                <textarea id="input-rq" rows="2" placeholder="Skriv forskningsspørsmålet her..." oninput="validateForm()"></textarea>
+            </div>
+
+            <div class="form-group" id="fg-iv-container">
+                <label>Uavhengige Variabler og nivåer <span class="help-icon" onclick="toggleHelp('h-iv')">?</span></label>
+                <div class="help-info" id="h-iv">Faktorene du varierer. Angi navnet på variabel og list nivåene (f.eks. Variabel: Inndatametode. Nivåer: Mus, Berøringsskjerm, Gester).</div>
+                <div id="iv-list"></div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="addIV()">+ Legg til uavhengig Variabel</button>
+                <div id="iv-feedback" class="feedback"></div>
+            </div>
+
+            <div class="form-group" id="fg-dv-container">
+                <label>Avhengige variabler og datatyper <span class="help-icon" onclick="toggleHelp('h-dv')">?</span></label>
+                <div class="help-info" id="h-dv">Hva du måler for å se effekten av de uavhengige variablene. Velg om målingen er objektiv (ytelse) eller subjektiv, og definer korrekt statistisk datatype.</div>
+                <div id="dv-list"></div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="addDV()">+ Legg til avhengig variabel</button>
+            </div>
+
+            <div class="form-group" id="fg-cv">
+                <label>Kontrollerte variabler <span class="help-icon" onclick="toggleHelp('h-cv')">?</span></label>
+                <div class="help-info" id="h-cv">Faktorer som skal holdes konstante for å unngå skjevheter (f.eks. skjermstørrelse, rombelysning, maskinvare-inkonsekvenser).</div>
+                <textarea id="input-cv" rows="2" placeholder="F.eks. Samme belysning, samme PC, test utført kun med høyrehånd..." oninput="validateForm()"></textarea>
+            </div>
+        </div>
+
+        <div id="domain-2" class="domain-panel">
+            <h2>2. Eksperimentdesign</h2>
+            
+            <div class="form-group" id="fg-design-type">
+                <label>Eksperimentdesign <span class="help-icon" onclick="toggleHelp('h-design')">?</span></label>
+                <div class="help-info" id="h-design">
+                    <strong>Mellomgruppedesign (Between-Subjects):</strong> Hver deltaker tester kun én betingelse. Krever flere deltakere, men unngår læringseffekt.<br>
+                    <strong>Inngruppedesign (Within-Subjects):</strong> Hver deltaker tester alle betingelser. Sparer deltakere, men gir fare for rekkefølgeeffekt.
+                </div>
+                <select id="input-design-type" onchange="handleDesignChange(); validateForm();">
+                    <option value="">-- Velg design --</option>
+                    <option value="between">Mellomgruppedesign (Between-Subjects)</option>
+                    <option value="within">Inngruppedesign (Within-Subjects / Repeated Measures)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="fg-counterbalance" style="display:none;">
+                <label>Balansering<span class="help-icon" onclick="toggleHelp('h-counter')">?</span></label>
+                <div class="help-info" id="h-counter">Hvordan vil du motvirke lærings- og tretthetseffekter når deltakere skal gjennomføre flere betingelser?</div>
+                <select id="input-counterbalance" onchange="validateForm()">
+                    <option value="">-- Velg strategi --</option>
+                    <option value="none">Ingen balansering (Ikke anbefalt)</option>
+                    <option value="random">Full randomisering</option>
+                    <option value="latin">Latinsk kvadrat (Latin Square)</option>
+                    <option value="full">fullstendig balansering</option>
+                </select>
+                <div id="counterbalance-feedback" class="feedback"></div>
+            </div>
+        </div>
+
+        <div id="domain-3" class="domain-panel">
+            <h2>3. Deltakere</h2>
+            
+            <div class="form-group" id="fg-population">
+                <label>Målgruppe og demografi <span class="help-icon" onclick="toggleHelp('h-pop')">?</span></label>
+                <div class="help-info" id="h-pop">Definer hvem brukerne er. Alder, teknisk ekspertise, domenekunnskap og fysiske egenskaper (f.eks. dominerende hånd, synskrav).</div>
+                <textarea id="input-population" rows="2" placeholder="F.eks. Student i alderen 19-25 med lav erfaring med VR..." oninput="validateForm()"></textarea>
+            </div>
+
+            <div class="form-group" id="fg-sample-size">
+                <label>Antall deltakere<span class="help-icon" onclick="toggleHelp('h-sample')">?</span></label>
+                <div class="help-info" id="h-sample">Hvor mange deltakere trenger du? For kvantitative HCI-studier kreves det tilstrekkelig statistisk styrke (power). Appen vil advare deg om utvalget ditt gir for lav pålitelighet basert på valgt design.</div>
+                <input type="number" id="input-sample-size" min="1" placeholder="F.eks. 24" oninput="validateForm()">
+                <div id="sample-feedback" class="feedback"></div>
+            </div>
+
+            <div class="form-group" id="fg-recruitment">
+                <label>Rekruttering<span class="help-icon" onclick="toggleHelp('h-recruit')">?</span></label>
+                <div class="help-info" id="h-recruit">Hvordan finner du deltakere? Hvordan unngår du "bekvemmelighetsutvalg" der du tester dine egne venner?</div>
+                <textarea id="input-recruitment" rows="2" placeholder="Hvordan skal du rekruttere bredt og upartisk?" oninput="validateForm()"></textarea>
+            </div>
+
+            <div class="form-group" id="fg-ethics">
+                <label>Etikk & Personvern (GDPR) <span class="help-icon" onclick="toggleHelp('h-ethics')">?</span></label>
+                <div class="help-info" id="h-ethics">HCI-forskning involverer mennesker. Du må sikre full anonymitet og frivillighet.</div>
+                
+                <label class="checkbox-label" style="margin-top:10px;">
+                    <input type="checkbox" id="input-eth-gdpr" onchange="validateForm()"> Jeg bekrefter at det IKKE samles inn sensitive eller direkte identifiserbare personopplysninger (GDPR).
+                </label>
+                <br>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="input-eth-consent" onchange="validateForm()"> Informert samtykke innhentes muntlig/digitalt, men lagres adskilt/usignert for å bevare fullstendig anonymitet.
+                </label>
+                <br>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="input-eth-withdraw" onchange="validateForm()"> Deltakerne vil bli eksplisitt informert om sin absolutte rett til å trekke seg når som helst uten negative konsekvenser.
+                </label>
+            </div>
+        </div>
+
+        <div id="domain-4" class="domain-panel">
+            <h2>4. Utstyr og oppsett</h2>
+            
+            <div class="form-group" id="fg-hardware">
+                <label>Utstyr og oppsett<span class="help-icon" onclick="toggleHelp('h-hw')">?</span></label>
+                <div class="help-info" id="h-hw">Dokumenter nøyaktige spesifikasjoner slik at andre kan replikere studien (Skjermoppløsning, Hz, mus-DPI eller VR-headset-modell).</div>
+                <textarea id="input-hardware" rows="2" placeholder="F.eks. M1 Mac, 15'' skjerm (60Hz), Logitech MX Master mus satt til 1600 DPI..." oninput="validateForm()"></textarea>
+            </div>
+
+            <div class="form-group" id="fg-software">
+                <label>Programvare <span class="help-icon" onclick="toggleHelp('h-sw')">?</span></label>
+                <div class="help-info" id="h-sw">Hvilket OS, nettleserversjon eller rammeverk brukes? Hvordan gjøres dataloggingen? Registreres tidsstempler automatisk i millisekunder, eller brukes manuell stoppeklokke?</div>
+                <textarea id="input-software" rows="2" placeholder="F.eks. Google Chrome v120, logging via JavaScript performance.now() i millisekunder..." oninput="validateForm()"></textarea>
+            </div>
+
+            <div class="form-group" id="fg-environment">
+                <label>Fysisk Miljø <span class="help-icon" onclick="toggleHelp('h-env')">?</span></label>
+                <div class="help-info" id="h-env">Skal dette foregå i et kontrollert miljø (grupperom), i støyende omgivelser (e.g. kantina) eller via videolink (Zoom/Teams)?</div>
+                <textarea id="input-environment" rows="2" placeholder="F.eks. Stille lab-rom uten visuelle forstyrrelser, konstant belysning..." oninput="validateForm()"></textarea>
+            </div>
+        </div>
+
+        <div id="domain-5" class="domain-panel">
+            <h2>5. Oppgavedesign & Protokoll</h2>
+            
+            <div class="form-group" id="fg-task-def">
+                <label>Oppgaver <span class="help-icon" onclick="toggleHelp('h-task')">?</span></label>
+                <div class="help-info" id="h-task">Hva brukeren  gjøre?</div>
+                <textarea id="input-task-def" rows="2" placeholder="F.eks. 'Naviger til produkt X og legg det i handlekurven'..." oninput="validateForm()"></textarea>
+            </div>
+
+            <div class="form-group" id="fg-time-calc">
+                <label>Tid og repetisjoner per økt <span class="help-icon" onclick="toggleHelp('h-time')">?</span></label>
+                <div class="help-info" id="h-time">Estimer varighet for å forhindre fatigue (tretthet) hos deltakerne. Grensen for en fokusert HCI-økt bør ikke overstige 20 minutter.</div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top:10px;">
+                    <div>
+                        <label style="font-size:0.85rem;">Intro/Briefing (min)</label>
+                        <input type="number" id="time-brief" value="5" min="0" oninput="calcTotalTime(); validateForm();">
+                    </div>
+                    <div>
+                        <label style="font-size:0.85rem;">Debrief/Spørreskjema (min)</label>
+                        <input type="number" id="time-debrief" value="5" min="0" oninput="calcTotalTime(); validateForm();">
+                    </div>
+                    <div>
+                        <label style="font-size:0.85rem;">Antall prøveforsøk (Warm-up)</label>
+                        <input type="number" id="trials-warmup" value="1" min="0" oninput="calcTotalTime(); validateForm();">
+                    </div>
+                    <div>
+                        <label style="font-size:0.85rem;">Antall reelle forsøk (Trials)</label>
+                        <input type="number" id="trials-exp" value="5" min="1" oninput="calcTotalTime(); validateForm();">
+                    </div>
+                </div>
+                <div style="margin-top:10px;">
+                    <label style="font-size:0.85rem;">Ca. gjennomsnittstid per enkeltforsøk (sekunder)</label>
+                    <input type="number" id="time-per-trial" value="30" min="1" oninput="calcTotalTime(); validateForm();">
+                </div>
+
+                <div style="margin-top: 15px; font-weight: bold;">
+                    Total beregnet tid per deltaker: <span id="total-session-time" style="color:var(--secondary-color)">0</span> minutter.
+                </div>
+                <div id="time-feedback" class="feedback"></div>
+                <div id="warmup-feedback" class="feedback"></div>
+            </div>
+        </div>
+
+        <div id="domain-6" class="domain-panel">
+            <h2>6. Analyseplan</h2>
+            
+            <div class="form-group" id="fg-stats">
+                <label>Planlagt Statistisk Analyse <span class="help-icon" onclick="toggleHelp('h-stats')">?</span></label>
+                <div class="help-info" id="h-stats">Hvilke statistiske tester passer best til din valgte designarkitektur for å unngå p-hacking?<br><br>
+                <strong>Mellomgrupper:</strong> Independent t-test (2 nivåer) eller One-Way ANOVA (3+ nivåer). Non-parametrisk: Mann-Whitney U.<br>
+                <strong>Inngrupper:</strong> Paired t-test (2 nivåer) eller Repeated Measures ANOVA (3+ nivåer). Non-parametrisk: Wilcoxon Signed-Rank.</div>
+                
+                <select id="input-stats" onchange="validateForm()">
+                    <option value="">-- Velg statistisk test --</option>
+                    <option value="ind-t">Independent t-test (Mellomgrupper, 2 betingelser)</option>
+                    <option value="paired-t">Paired t-test (Inngrupper, 2 betingelser)</option>
+                    <option value="anova-1">One-Way ANOVA (Mellomgrupper, 3+ betingelser)</option>
+                    <option value="anova-rm">Repeated Measures ANOVA (Inngrupper, 3+ betingelser)</option>
+                    <option value="non-param">Non-parametriske tester (Mann-Whitney U / Wilcoxon)</option>
+                </select>
+                <div id="stats-feedback" class="feedback"></div>
+            </div>
+        </div>
+
+        <div id="domain-7" class="domain-panel">
+            <h2>7. Pilotering</h2>
+            
+            <div class="form-group" id="fg-pilot">
+                <label>Gjennomføring av pilottest <span class="help-icon" onclick="toggleHelp('h-pilot')">?</span></label>
+                <div class="help-info" id="h-pilot">
+                    Kjør alltid 1-2 testpersoner (f.eks. medstudenter) gjennom hele oppsettet før reell datainnsamling starter!<br><br>
+                    <strong>Sjekkliste for pilot:</strong><br>
+                    • Lagret dataloggeren CSV-filen korrekt med riktige tidsstempler?<br>
+                    • Var oppgavene altfor enkle (ceiling-effekt) eller for vanskelige (floor-effekt)?<br>
+                    • Var instruksjonene klare, eller så deltakeren forvirret ut?<br>
+                    • Tok det mye lengre tid enn estimert?
+                </div>
+                
+                <label class="checkbox-label" style="margin-top:15px;">
+                    <input type="checkbox" id="input-pilot-confirm" onchange="validateForm()"> Jeg erklærer at jeg skal kjøre en fullstendig pilottest med minst 1-2 testdeltakere før det ekte eksperimentet starter.
+                </label>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <button type="button" class="btn btn-secondary" id="btn-prev" onclick="navigateStep(-1)" disabled>◀ Forrige</button>
+            <button type="button" class="btn btn-primary" id="btn-next" onclick="navigateStep(1)">Neste ▶</button>
+        </div>
+
+    </form>
+</div>
+
+<div class="modal-overlay" id="finish-modal">
+    <div class="modal-box">
+        <h2>Gratulerer! Eksperimentplanen er klar 🎉</h2>
+        <p>Hele planen din har blitt kodet inn i en unik hyperlenke, og lenken har blitt <strong>kopiert automatisk til utklippstavlen din</strong>.</p>
+        <p>Send denne lenken til faglærer eller prosjektpartnere. Når de åpner lenken, vil de se nøyaktig det du har fylt ut her!</p>
+        <div class="url-box" id="modal-url-text">Laster lenke...</div>
+        <button class="btn btn-primary" onclick="closeModal()">Lukk vindu</button>
+    </div>
+</div>
+
+<script>
+    let currentDomain = 1;
+    const totalDomains = 7;
+
+    let ivs = [];
+    let dvs = [];
+
+    window.onload = function() {
+        if (!loadFromUrl()) {
+            loadFromLocalStorage();
+        }
+        
+        if(ivs.length === 0) addIV();
+        if(dvs.length === 0) addDV();
+        
+        renderIVList();
+        renderDVList();
+        switchDomain(1);
+        calcTotalTime();
+        validateForm();
+        
+        document.getElementById('btn-copy-link').addEventListener('click', () => {
+            generateShareLink(true);
+        });
+        document.getElementById('btn-clear-plan').addEventListener('click', clearPlan);
+    };
+
+    function toggleHelp(id) {
+        document.getElementById(id).classList.toggle('show');
+    }
+
+    function switchDomain(domainNum) {
+        if(domainNum < 1 || domainNum > totalDomains) return;
+        currentDomain = domainNum;
+
+        document.querySelectorAll('.domain-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+        document.getElementById(`domain-${domainNum}`).classList.add('active');
+        document.querySelectorAll('.nav-tabs .tab-btn')[domainNum - 1].classList.add('active');
+
+        document.getElementById('btn-prev').disabled = (domainNum === 1);
+        document.getElementById('btn-next').innerText = (domainNum === totalDomains) ? 'Fullfør 🎉' : 'Neste ▶';
+        
+        window.scrollTo(0, 0);
+    }
+
+    function navigateStep(direction) {
+        if (currentDomain === totalDomains && direction === 1) {
+            triggerFinishLogic();
+            return;
+        }
+        let target = currentDomain + direction;
+        if(target >= 1 && target <= totalDomains) {
+            switchDomain(target);
+        }
+    }
+
+    function triggerFinishLogic() {
+        const shareUrl = generateShareLink(false);
+        document.getElementById('modal-url-text').innerText = shareUrl;
+        
+        navigator.clipboard.writeText(shareUrl).then(() => {
+            document.getElementById('finish-modal').style.display = 'flex';
+        }).catch(err => {
+            console.error("Kunne ikke kopiere automatisk: ", err);
+            document.getElementById('finish-modal').style.display = 'flex';
+        });
+    }
+
+    function closeModal() {
+        document.getElementById('finish-modal').style.display = 'none';
+    }
+
+    /* --- Dynamiske lister for IV og DV --- */
+    function addIV() {
+        ivs.push({ navn: '', nivaaer: '' });
+        renderIVList();
+        validateForm();
+    }
+
+    function removeIV(index) {
+        if(ivs.length > 1) {
+            ivs.splice(index, 1);
+            renderIVList();
+            validateForm();
+        }
+    }
+
+    function updateIV(index, field, value) {
+        ivs[index][field] = value;
+        renderIVList(false);
+        saveToLocalStorage();
+        validateForm();
+    }
+
+    function renderIVList(redraw = true) {
+        const container = document.getElementById('iv-list');
+        if (!redraw) return; 
+        
+        container.innerHTML = '';
+        ivs.forEach((iv, index) => {
+            const div = document.createElement('div');
+            div.className = 'dynamic-item';
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                    <strong style="font-size:0.9rem;">Uavhengig Variabel #${index+1}</strong>
+                    ${ivs.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeIV(${index})">Fjern</button>` : ''}
+                </div>
+                <input type="text" placeholder="F.eks. Inndatametode" value="${iv.navn}" oninput="updateIV(${index}, 'navn', this.value)">
+                <input type="text" placeholder="F.eks. Mus, Touchscreen (kommaseparert)" value="${iv.nivaaer}" oninput="updateIV(${index}, 'nivaaer', this.value)">
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function addDV() {
+        dvs.push({ navn: '', type: '', dataKlasse: '' });
+        renderDVList();
+        validateForm();
+    }
+
+    function removeDV(index) {
+        if(dvs.length > 1) {
+            dvs.splice(index, 1);
+            renderDVList();
+            validateForm();
+        }
+    }
+
+    function updateDV(index, field, value) {
+        dvs[index][field] = value;
+        renderDVList(false);
+        saveToLocalStorage();
+        validateForm();
+    }
+
+    function renderDVList(redraw = true) {
+        const container = document.getElementById('dv-list');
+        if(!redraw) return;
+        
+        container.innerHTML = '';
+        dvs.forEach((dv, index) => {
+            const div = document.createElement('div');
+            div.className = 'dynamic-item';
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                    <strong style="font-size:0.9rem;">Avhengig Variabel #${index+1}</strong>
+                    ${dvs.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeDV(${index})">Fjern</button>` : ''}
+                </div>
+                <input type="text" placeholder="F.eks. Oppgavetid eller SUS-skår" value="${dv.navn}" oninput="updateDV(${index}, 'navn', this.value)">
+                
+                <select onchange="updateDV(${index}, 'type', this.value)" style="margin-top:5px;">
+                    <option value="">-- Velg metrikktype --</option>
+                    <option value="perf" ${dv.type==='perf'?'selected':''}>Ytelse / Objektiv (Tid, feilrate, klikk)</option>
+                    <option value="sub" ${dv.type==='sub'?'selected':''}>Subjektiv opplevelse (SUS, NASA-TLX, tilfredshet)</option>
+                </select>
+
+                <select onchange="updateDV(${index}, 'dataKlasse', this.value)" style="margin-top:5px;">
+                    <option value="">-- Velg statistisk datatype --</option>
+                    <option value="nominal" ${dv.dataKlasse==='nominal'?'selected':''}>Nominal (Kategorier uten rekkefølge)</option>
+                    <option value="binary" ${dv.dataKlasse==='binary'?'selected':''}>Dikotom / Binær (Kun to valg, f.eks Suksess/Feil)</option>
+                    <option value="ordinal" ${dv.dataKlasse==='ordinal'?'selected':''}>Ordinal (Rangerte kategorier, f.eks Likert-skala)</option>
+                    <option value="interval" ${dv.dataKlasse==='interval'?'selected':''}>Intervall (Tall uten absolutt nullpunkt)</option>
+                    <option value="ratio" ${dv.dataKlasse==='ratio'?'selected':''}>Ratio/Forholdstall (Tall med sant nullpunkt, f.eks sekunder)</option>
+                </select>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function handleDesignChange() {
+        const type = document.getElementById('input-design-type').value;
+        const counterbalanceGroup = document.getElementById('fg-counterbalance');
+        if (type === 'within') {
+            counterbalanceGroup.style.display = 'block';
+        } else {
+            counterbalanceGroup.style.display = 'none';
+            document.getElementById('input-counterbalance').value = '';
+        }
+    }
+
+    /* --- Beregning og Valideringslogikk --- */
+    function calcTotalTime() {
+        const brief = parseFloat(document.getElementById('time-brief').value) || 0;
+        const debrief = parseFloat(document.getElementById('time-debrief').value) || 0;
+        const warmup = parseInt(document.getElementById('trials-warmup').value) || 0;
+        const expTrials = parseInt(document.getElementById('trials-exp').value) || 0;
+        const secPerTrial = parseFloat(document.getElementById('time-per-trial').value) || 0;
+
+        const totalTrials = warmup + expTrials;
+        const totalTrialTimeMin = (totalTrials * secPerTrial) / 60;
+        const totalSessionTime = Math.round(brief + debrief + totalTrialTimeMin);
+
+        document.getElementById('total-session-time').innerText = totalSessionTime;
+
+        // 1. Tilbakemelding på total varighet
+        const timeFb = document.getElementById('time-feedback');
+        if (totalSessionTime > 20) {
+            timeFb.className = "feedback danger";
+            timeFb.innerText = `⚠️ ADVARSEL: En økt på ${totalSessionTime} minutter overskrider den maksimale grensen på 20 minutter. Deltakerne vil oppleve utmattelse (fatigue). Reduser antall reelle forsøk eller forenkle oppgaven!`;
+        } else if (totalSessionTime < 10 && totalSessionTime > 0) {
+            timeFb.className = "feedback warn";
+            timeFb.innerText = `💡 OBS: En økt på under 10 minutter (${totalSessionTime} min) kan bety at du enten samler inn for lite data, eller gir for lite tid til grundig introduksjon og debriefing.`;
+        } else {
+            timeFb.className = "feedback info";
+            timeFb.innerText = "✅ God lengde på testsessjonen! Dette minimerer risikoen for tretthet og holder deltakeren fokusert.";
+        }
+
+        // 2. Tilbakemelding på antall forsøk (trials) & oppvarming
+        const trialsFb = document.getElementById('warmup-feedback');
+        let txt = "";
+        
+        if (warmup === 0) {
+            txt += "<div class='feedback danger'>⚠️ ADVARSEL: Ingen oppvarmingsrunder valgt! Læringssjokket i det første reelle forsøket vil foruremse datakvaliteten din.</div>";
+        }
+        
+        if (expTrials < 3) {
+            txt += "<div class='feedback warn'>💡 Tips: Færre enn 3 reelle forsøk per deltaker gjør målingene sårbare for tilfeldige utslag (støy). Vurder å øke antallet repetisjoner for å kunne regne ut et stabilt gjennomsnitt.</div>";
+        } else if (expTrials > 20) {
+            txt += "<div class='feedback warn'>⚠️ Pass på: Mer enn 20 repetisjoner av samme oppgave kan føre til ekstrem kjedsomhet og mekanisk utførelse.</div>";
+        }
+        
+        trialsFb.innerHTML = txt;
+    }
+
+    function getActiveConditionsCount() {
+        let totalConditions = 1;
+        let validIvCount = 0;
+        ivs.forEach(iv => {
+            const levelsArr = iv.nivaaer.split(',').map(s => s.trim()).filter(s => s.length > 0);
+            if(iv.navn.trim().length > 0 && levelsArr.length >= 2) {
+                totalConditions *= levelsArr.length;
+                validIvCount++;
+            }
+        });
+        return { count: totalConditions, valid: validIvCount > 0 };
+    }
+
+    function validateForm() {
+        let completedFields = 0;
+        let totalFields = 11; 
+
+        function checkStatus(id, isCompleted) {
+            const el = document.getElementById(id);
+            if(isCompleted) {
+                el.classList.add('completed');
+                completedFields++;
+            } else {
+                el.classList.remove('completed');
+            }
+        }
+
+        // 1. Forskningsspørsmål
+        checkStatus('fg-rq', document.getElementById('input-rq').value.trim().length > 5);
+
+        // 2. IV og matrise-kompleksitet
+        let allIvValid = true;
+        ivs.forEach(iv => {
+            const levelsArr = iv.nivaaer.split(',').map(s => s.trim()).filter(s => s.length > 0);
+            if(iv.navn.trim().length === 0 || levelsArr.length < 2) allIvValid = false;
+        });
+        checkStatus('fg-iv-container', allIvValid);
+
+        const ivFb = document.getElementById('iv-feedback');
+        const designType = document.getElementById('input-design-type').value;
+        const condInfo = getActiveConditionsCount();
+
+        if(allIvValid) {
+            if (designType === 'within' && condInfo.count > 6) {
+                ivFb.className = "feedback danger";
+                ivFb.innerText = `⚠️ For ambisiøst! Med inngruppedesign må én deltaker kjøre gjennom alle ${condInfo.count} unike betingelser. Dette vil skape store rekkefølgefeil.`;
+            } else {
+                ivFb.className = "feedback info";
+                ivFb.innerText = `Eksperimentet ditt har totalt ${condInfo.count} unike testbetingelser.`;
+            }
+        } else {
+            ivFb.className = "feedback warn";
+            ivFb.innerText = "Herk at hver uavhengig må ha et navn, samt minst 2 nivåer separert med komma.";
+        }
+
+        // 3. DV-sjekk
+        let allDvValid = true;
+        dvs.forEach(dv => {
+            if(dv.navn.trim().length === 0 || dv.type === '' || dv.dataKlasse === '') allDvValid = false;
+        });
+        checkStatus('fg-dv-container', allDvValid);
+
+        // 4. Kontrollerte variabler
+        checkStatus('fg-cv', document.getElementById('input-cv').value.trim().length > 5);
+
+        // 5. Designvalg
+        checkStatus('fg-design-type', designType !== '');
+
+        // 6. Balansering (kun ved inngrupper)
+        const counterVal = document.getElementById('input-counterbalance').value;
+        const counterFb = document.getElementById('counterbalance-feedback');
+        if(designType === 'within') {
+            totalFields++;
+            checkStatus('fg-counterbalance', counterVal !== '');
+            if(counterVal === 'none') {
+                counterFb.className = "feedback danger";
+                counterFb.innerText = "🚨 KRISE: Kjøring uten balansering vil medføre massive læringseffekter som gjør resultatene dine ugyldige!";
+            } else if(counterVal === 'random') {
+                counterFb.className = "feedback warn";
+                counterFb.innerText = "🔀 Full randomisering fungerer greit, men Latinsk Kvadrat eller Full balansering minimerer feilkilder mer systematisk.";
+            } else if(counterVal === 'latin' || counterVal === 'full') {
+                counterFb.className = "feedback info";
+                counterFb.innerText = "🌟 Godt valg! Dette sikrer god statistisk kontroll over rekkefølgeeffekter.";
+            } else { counterFb.innerText = ""; }
+        } else {
+            counterFb.innerText = "";
+            document.getElementById('fg-counterbalance').classList.remove('completed');
+        }
+
+        // 7. Målgruppe
+        checkStatus('fg-population', document.getElementById('input-population').value.trim().length > 5);
+
+        // 8. Utvalgsstørrelse (N) og Validering i forhold til Designarkitektur
+        const sampleSize = parseInt(document.getElementById('input-sample-size').value) || 0;
+        const sampleFb = document.getElementById('sample-feedback');
+        let sampleValid = sampleSize > 0;
+
+        if (sampleValid && designType !== '') {
+            if (designType === 'between') {
+                const recommendedMin = condInfo.count * 20;
+                if (sampleSize < recommendedMin) {
+                    sampleFb.className = "feedback danger";
+                    sampleFb.innerText = `⚠️ FOR FÅ DELTAKERE: For et Mellomgruppedesign med ${condInfo.count} betingelser kreves det ca. 20 deltakere per gruppe. Du bør sikte på minst N = ${recommendedMin} totalt for å oppnå kvantitativ validitet (Du har oppgitt ${sampleSize}).`;
+                    sampleValid = false;
+                } else {
+                    sampleFb.className = "feedback info";
+                    sampleFb.innerText = `✅ Utvalgsstørrelsen på ${sampleSize} er tilstrekkelig for et mellomgruppedesign med ${condInfo.count} betingelser (~${Math.floor(sampleSize/condInfo.count)} per gruppe).`;
+                }
+            } else if (designType === 'within') {
+                if (sampleSize < 20) {
+                    sampleFb.className = "feedback danger";
+                    sampleFb.innerText = `⚠️ FOR FÅ DELTAKERE: Selv om alle tester alt i et Inngruppedesign, kreves det vanligvis minst N = 20 deltakere totalt for at statistiske tester (som parat t-test / RM-ANOVA) skal ha nok matematisk kraft til å oppdage reelle forskjeller.`;
+                    sampleValid = false;
+                } else {
+                    sampleFb.className = "feedback info";
+                    sampleFb.innerText = `✅ Utvalgsstørrelsen på ${sampleSize} gir god statistisk styrke for et inngruppedesign.`;
+                }
+            }
+        } else if (sampleValid && designType === '') {
+            sampleFb.className = "feedback warn";
+            sampleFb.innerText = "Velg eksperimentelt design i fane 2 for å validere om du har nok deltakere.";
+        } else {
+            sampleFb.innerText = "";
+        }
+        checkStatus('fg-sample-size', sampleValid);
+
+        // 9. Rekruttering
+        checkStatus('fg-recruitment', document.getElementById('input-recruitment').value.trim().length > 5);
+
+        // 10. Etikk
+        const eth1 = document.getElementById('input-eth-gdpr').checked;
+        const eth2 = document.getElementById('input-eth-consent').checked;
+        const eth3 = document.getElementById('input-eth-withdraw').checked;
+        checkStatus('fg-ethics', (eth1 && eth2 && eth3));
+
+        // 11. Maskinvare, Programvare, Fysisk Miljø
+        checkStatus('fg-hardware', document.getElementById('input-hardware').value.trim().length > 3);
+        checkStatus('fg-software', document.getElementById('input-software').value.trim().length > 3);
+        checkStatus('fg-environment', document.getElementById('input-environment').value.trim().length > 3);
+        totalFields += 2; 
+
+        // 12. Oppgave
+        checkStatus('fg-task-def', document.getElementById('input-task-def').value.trim().length > 5);
+        
+        // 13. Tidsberegning status
+        const totalSessionTime = parseInt(document.getElementById('total-session-time').innerText) || 0;
+        checkStatus('fg-time-calc', (totalSessionTime > 0 && totalSessionTime <= 20));
+
+        // 14. Statistisk analyse kryssjekk
+        const statsVal = document.getElementById('input-stats').value;
+        const statsFb = document.getElementById('stats-feedback');
+        let statsValid = statsVal !== '';
+        
+        if (statsValid && designType !== '') {
+            if(designType === 'between' && (statsVal === 'paired-t' || statsVal === 'anova-rm')) {
+                statsFb.className = "feedback danger";
+                statsFb.innerText = "❌ METODISK FEIL: Du har valgt en test for gjentatte målinger på et mellomgruppedesign!";
+                statsValid = false;
+            } else if(designType === 'within' && (statsVal === 'ind-t' || statsVal === 'anova-1')) {
+                statsFb.className = "feedback danger";
+                statsFb.innerText = "❌ METODISK FEIL: Du har valgt en uavhengig test på et inngruppedesign!";
+                statsValid = false;
+            } else {
+                statsFb.className = "feedback info";
+                statsFb.innerText = "📊 Statistisk test samsvarer med det eksperimentelle designet.";
+            }
+        } else { statsFb.innerText = ""; }
+        checkStatus('fg-stats', statsValid);
+
+        // 15. Pilotering
+        checkStatus('fg-pilot', document.getElementById('input-pilot-confirm').checked);
+
+        // Oppdater tellingen
+        document.getElementById('progress-indicator').innerText = `Fullførte områder: ${completedFields} av ${totalFields}`;
+        
+        updateTabBadges();
+        saveToLocalStorage();
+    }
+
+    function updateTabBadges() {
+        for(let i=1; i<=totalDomains; i++) {
+            const panel = document.getElementById(`domain-${i}`);
+            const incompleteFields = panel.querySelectorAll('.form-group:not(.completed)');
+            const tabBtn = document.querySelectorAll('.nav-tabs .tab-btn')[i-1];
+            
+            let isReallyIncomplete = false;
+            incompleteFields.forEach(field => {
+                if(field.id === 'fg-counterbalance' && document.getElementById('input-design-type').value !== 'within') {
+                    // Ignorer usynlig felt
+                } else {
+                    isReallyIncomplete = true;
+                }
+            });
+
+            if(isReallyIncomplete) {
+                tabBtn.classList.add('incomplete-tab');
+            } else {
+                tabBtn.classList.remove('incomplete-tab');
+            }
+        }
+    }
+
+    /* --- Data- og URL-generering --- */
+    function getFormDataObject() {
+        return {
+            rq: document.getElementById('input-rq').value,
+            ivs: ivs,
+            dvs: dvs,
+            cv: document.getElementById('input-cv').value,
+            designType: document.getElementById('input-design-type').value,
+            counterbalance: document.getElementById('input-counterbalance').value,
+            population: document.getElementById('input-population').value,
+            sampleSize: document.getElementById('input-sample-size').value,
+            recruitment: document.getElementById('input-recruitment').value,
+            ethGdpr: document.getElementById('input-eth-gdpr').checked,
+            ethConsent: document.getElementById('input-eth-consent').checked,
+            ethWithdraw: document.getElementById('input-eth-withdraw').checked,
+            hardware: document.getElementById('input-hardware').value,
+            software: document.getElementById('input-software').value,
+            environment: document.getElementById('input-environment').value,
+            taskDef: document.getElementById('input-task-def').value,
+            timeBrief: document.getElementById('time-brief').value,
+            timeDebrief: document.getElementById('time-debrief').value,
+            trialsWarmup: document.getElementById('trials-warmup').value,
+            trialsExp: document.getElementById('trials-exp').value,
+            timePerTrial: document.getElementById('time-per-trial').value,
+            stats: document.getElementById('input-stats').value,
+            pilotConfirm: document.getElementById('input-pilot-confirm').checked
+        };
+    }
+
+    function applyDataObjectToForm(data) {
+        if(!data) return;
+        try {
+            if(data.rq !== undefined) document.getElementById('input-rq').value = data.rq;
+            if(data.ivs) ivs = data.ivs;
+            if(data.dvs) dvs = data.dvs;
+            if(data.cv !== undefined) document.getElementById('input-cv').value = data.cv;
+            if(data.designType !== undefined) document.getElementById('input-design-type').value = data.designType;
+            
+            handleDesignChange();
+            
+            if(data.counterbalance !== undefined) document.getElementById('input-counterbalance').value = data.counterbalance;
+            if(data.population !== undefined) document.getElementById('input-population').value = data.population;
+            if(data.sampleSize !== undefined) document.getElementById('input-sample-size').value = data.sampleSize;
+            if(data.recruitment !== undefined) document.getElementById('input-recruitment').value = data.recruitment;
+            
+            if(data.ethGdpr !== undefined) document.getElementById('input-eth-gdpr').checked = data.ethGdpr;
+            if(data.ethConsent !== undefined) document.getElementById('input-eth-consent').checked = data.ethConsent;
+            if(data.ethWithdraw !== undefined) document.getElementById('input-eth-withdraw').checked = data.ethWithdraw;
+            
+            if(data.hardware !== undefined) document.getElementById('input-hardware').value = data.hardware;
+            if(data.software !== undefined) document.getElementById('input-software').value = data.software;
+            if(data.environment !== undefined) document.getElementById('input-environment').value = data.environment;
+            if(data.taskDef !== undefined) document.getElementById('input-task-def').value = data.taskDef;
+            
+            if(data.timeBrief !== undefined) document.getElementById('time-brief').value = data.timeBrief;
+            if(data.timeDebrief !== undefined) document.getElementById('time-debrief').value = data.timeDebrief;
+            if(data.trialsWarmup !== undefined) document.getElementById('trials-warmup').value = data.trialsWarmup;
+            if(data.trialsExp !== undefined) document.getElementById('trials-exp').value = data.trialsExp;
+            if(data.timePerTrial !== undefined) document.getElementById('time-per-trial').value = data.timePerTrial;
+            
+            if(data.stats !== undefined) document.getElementById('input-stats').value = data.stats;
+            if(data.pilotConfirm !== undefined) document.getElementById('input-pilot-confirm').checked = data.pilotConfirm;
+        } catch(e) {
+            console.error("Feil under parsing av skjemadata: ", e);
+        }
+    }
+
+    function saveToLocalStorage() {
+        const data = getFormDataObject();
+        localStorage.setItem('hci_experiment_plan', JSON.stringify(data));
+    }
+
+    function loadFromLocalStorage() {
+        const localData = localStorage.getItem('hci_experiment_plan');
+        if(localData) {
+            applyDataObjectToForm(JSON.parse(localData));
+            return true;
+        }
+        return false;
+    }
+
+    function generateShareLink(showAlert = false) {
+        const data = getFormDataObject();
+        const jsonString = JSON.stringify(data);
+        const encodedData = btoa(unescape(encodeURIComponent(jsonString)));
+        const shareUrl = window.location.origin + window.location.pathname + '?plan=' + encodedData;
+        
+        if (showAlert) {
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                alert("🔗 Delelenke kopiert til utklippstavlen!");
+            });
+        }
+        return shareUrl;
+    }
+
+    function loadFromUrl() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const planParam = urlParams.get('plan');
+        if(planParam) {
+            try {
+                const decodedJson = decodeURIComponent(escape(atob(planParam)));
+                applyDataObjectToForm(JSON.parse(decodedJson));
+                window.history.replaceState({}, document.title, window.location.pathname);
+                return true;
+            } catch(e) {
+                console.error("Feil under dekoding av URL: ", e);
+            }
+        }
+        return false;
+    }
+
+    function clearPlan() {
+        if(confirm("Vil du tømme planen og slette lokal lagring?")) {
+            localStorage.removeItem('hci_experiment_plan');
+            document.getElementById('exp-form').reset();
+            ivs = []; dvs = [];
+            addIV(); addDV();
+            renderIVList(); renderDVList();
+            handleDesignChange();
+            calcTotalTime();
+            validateForm();
+            switchDomain(1);
+        }
+    }
+</script>
+</body>
+</html>
